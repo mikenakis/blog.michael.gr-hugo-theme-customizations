@@ -5,8 +5,7 @@ baseURL: https://blog.michael.gr/
 # publishDir: --
 # themesDir: --
 
-# Hugo reads git info (for the "last updated" dates) only from the repository of its working directory.
-# Therefore, we set its working directory (with `--source`) to `obsidian/blog.michael.gr`. 
+# [Claude] The working directory of Hugo (set with `--source`) is `obsidian/blog.michael.gr`.
 # Relative mount sources are resolved against that directory.
 # Therefore, `content` is local, while `layouts`, `assets`, `static` and `i18n` are mounted from
 # `../../blog.michael.gr-hugo-theme-customizations`.
@@ -25,7 +24,9 @@ resourceDir: ../../temp/hugo-resources
 # Do not produce a lock file. (Just don't run two instances of hugo simultaneously on the same repository.)
 noBuildLock: true
 
-enableGitInfo: true
+# [Claude] Git info is not read, because the "last updated" time of a post comes only from its `time_updated`, which
+# [Claude] the publish script fills in from git (see `Helpers.Do_michael_gr_hugo_publish` in digital-garden-programming).
+enableGitInfo: false
 
 locale: "en-us"
 title: Michael's Blog
@@ -46,11 +47,13 @@ frontmatter:
         # - :contentbasename
         - :fileModTime
     # lastmod: the time coordinate when the post was last updated.
+    # [Claude] `time_created` and `:fileModTime` are the fallbacks for a post without `time_updated`, because when no
+    # [Claude] source in this list yields a value, Hugo leaves lastmod empty, and the footer then shows
+    # [Claude] "Last updated on 0001-01-01".
     lastmod:
-        - lastmod
-        - :git
+        - time_updated
+        - time_created
         - :fileModTime
-        - date
     # publishDate: the time coordinate at which the post is scheduled to be published.
     publishDate:
         - time_to_publish
