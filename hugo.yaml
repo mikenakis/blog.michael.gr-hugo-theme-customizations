@@ -25,7 +25,8 @@ resourceDir: ../../temp/hugo-resources
 noBuildLock: true
 
 # [Claude] Git info is not read, because the "last updated" time of a post comes only from its `time_updated`, which
-# [Claude] the publish script fills in from git (see `Helpers.Do_michael_gr_hugo_publish` in `tooling` of digital-garden).
+# [Claude] its author sets by hand; the publish build checks that every post has it (see `Helpers.checkTimes` in
+# [Claude] `tooling` of digital-garden).
 enableGitInfo: false
 
 locale: "en-us"
