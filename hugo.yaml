@@ -5,7 +5,7 @@ baseURL: https://blog.michael.gr/
 # publishDir: --
 # themesDir: --
 
-# [Claude] The working directory of Hugo (set with `--source`) is `obsidian-vault/blog.michael.gr`.
+# [Claude] The working directory of Hugo (set with `--source`) is `digital-garden-obsidian-vault/blog.michael.gr`.
 # Relative mount sources are resolved against that directory.
 # Therefore, `content` is local, while `layouts`, `assets`, `static` and `i18n` are mounted from
 # `../../blog.michael.gr-hugo-theme-customizations`.
@@ -18,7 +18,7 @@ module:
         - { source: ../../blog.michael.gr-hugo-theme-customizations/static, target: static }
         - { source: ../../blog.michael.gr-hugo-theme-customizations/i18n, target: i18n }
 
-# Keep Hugo's cache out of the `obsidian-vault` repository.
+# Keep Hugo's cache out of the `digital-garden-obsidian-vault` repository.
 resourceDir: ../../temp/hugo-resources
 
 # Do not produce a lock file. (Just don't run two instances of hugo simultaneously on the same repository.)
