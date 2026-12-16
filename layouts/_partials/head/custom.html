@@ -1,6 +1,8 @@
 
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+{{- /* michael.gr: [Claude] The SVG favicon is for browsers that support it; the others use the PNG favicons. */}}
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 
 {{- /* michael.gr: Structured data for search engines. */ -}}
 {{- if and .IsPage (eq .Section "post") }}
