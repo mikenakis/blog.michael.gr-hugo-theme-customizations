@@ -8,4 +8,4 @@ See hugo-theme-stack [in Hugo themes](https://themes.gohugo.io/themes/hugo-theme
 
 See hugo-theme-stack [on GitHub](https://github.com/CaiJimmy/hugo-theme-stack)
 
-Designation: not claude-first.
+Designation: not claude-first. (Claude never commits or pushes without asking first.)
