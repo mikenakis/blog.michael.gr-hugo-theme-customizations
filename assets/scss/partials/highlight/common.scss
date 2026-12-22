@@ -1,19 +1,45 @@
 /* Background */
 .chroma {
     /* michael.gr: [Claude] Text that Chroma leaves unclassified, such as the commands and arguments of a Windows batch
-       file, takes this color, so it is the regular text color instead of the placeholder magenta. */
-    color: var(--primary-foreground-color);
+       file, takes this color, so it is the color of plain code instead of the placeholder magenta of the theme. */
+    color: var(--pre-text-color);
     background-color: var(--pre-background-color);
+
+    /* michael.gr: [Claude] Each kind of token has its color defined here by a hue and a chroma, so that all the token
+       colors can be tried out in one place.
+       The lightness of every colored token comes from a mix of the background and text colors of the code block,
+       because the lightness of the text alone leaves no room for chroma: in dark mode it is practically white, and
+       in light mode practically black.
+       Because both colors of the mix follow the color scheme, each token color works in both light and dark mode.
+       Comments take a smaller share of the text color, so that they recede behind the code. */
+    --code-token-mix: 82;
+    --code-comment-mix: 62;
+    --code-token-base: color-mix(in oklab, var(--pre-background-color), var(--pre-text-color) calc(var(--code-token-mix) * 1%));
+    --code-comment-base: color-mix(in oklab, var(--pre-background-color), var(--pre-text-color) calc(var(--code-comment-mix) * 1%));
+    --code-name-color: oklch(from var(--code-token-base) l 0.045 95); //identifiers: faint yellow
+    --code-variable-color: oklch(from var(--code-token-base) l 0.08 190); //shell, batch and PowerShell variables: cyan
+    --code-function-color: oklch(from var(--code-token-base) l 0.09 250); //function names: blue
+    --code-builtin-color: oklch(from var(--code-token-base) l 0.11 250); //built-in names: blue, bold
+    --code-type-color: oklch(from var(--code-token-base) l 0.1 70); //class, namespace and exception names: orange
+    --code-attribute-color: oklch(from var(--code-token-base) l 0.11 45); //attributes and annotations: dark orange, bold
+    --code-literal-color: oklch(from var(--code-token-base) l 0.08 25); //strings, numbers and constants: coral
+    --code-comment-color: oklch(from var(--code-comment-base) l 0.08 145); //comments: green
+    --code-preprocessor-color: var(--code-comment-base); //preprocessor directives and XML prologs: gray
+    --code-deleted-color: oklch(from var(--code-token-base) l 0.14 25); //diff deletions and error output: red
+    --code-inserted-color: oklch(from var(--code-token-base) l 0.14 145); //diff insertions: green
 }
 
 /* Other */
 .chroma .x {
-    color: #FF00FF;
+    /* michael.gr: [Claude] Was the placeholder magenta. */
+    color: var(--pre-text-color);
 }
 
 /* Error */
 .chroma .err {
-    color: #FF0000;
+    /* michael.gr: [Claude] Chroma marks with `.err` the characters that its lexer fails to understand, which in the
+       posts are valid code (such as the colon of a URL in PowerShell), so they look like plain code instead of red. */
+    color: var(--pre-text-color);
 }
 
 /* LineTableTD */
@@ -50,7 +76,8 @@
 .chroma .hl {
     display: block;
     width: 100%;
-    background-color: #ffffcc;
+    /* michael.gr: [Claude] Was #ffffcc, which in dark mode is a light stripe under light text. */
+    background-color: color-mix(in oklab, var(--pre-background-color), var(--pre-text-color) 12%);
 }
 
 /* LineNumbersTable */
@@ -72,80 +99,84 @@ span.line {
 .chroma .ln {
     margin-right: 0.4em;
     padding: 0 0.4em 0 0.4em;
-    color: #8080FF;
+    /* michael.gr: [Claude] Was #8080FF. */
+    color: var(--code-preprocessor-color);
 }
 
-/* Keyword                  */ .chroma .k   { color: var(--primary-foreground-color); font-weight: bold; } //all keywords except var
-/* KeywordConstant          */ .chroma .kc  { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #888 50%); } //true, false
-/* KeywordDeclaration       */ .chroma .kd  { color: var(--primary-foreground-color); font-weight: bold; } //private, public, static
-/* KeywordNamespace         */ .chroma .kn  { color: #FF00FF; }
-/* KeywordPseudo            */ .chroma .kp  { color: #FF00FF; }
-/* KeywordReserved          */ .chroma .kr  { color: var(--primary-foreground-color); font-weight: bold; } // michael.gr: [Claude] JavaScript import, export, const, async, await
-/* KeywordType              */ .chroma .kt  { color: var(--primary-foreground-color); font-weight: bold; } //the var keyword
-/* Name                     */ .chroma .n   { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #FF0 50%); } //regular text
-/* NameAttribute            */ .chroma .na  { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #F80 50%); font-weight: bold }
-/* NameBuiltin              */ .chroma .nb  { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #0AF 50%); font-weight: bold; } // michael.gr: [Claude] JavaScript built-in names such as Error
-/* NameBuiltinPseudo        */ .chroma .bp  { color: #FF00FF; }
-/* NameClass                */ .chroma .nc  { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #fa0 50%); } //class names, interface names
-/* NameConstant             */ .chroma .no  { color: #FF00FF; }
-/* NameDecorator            */ .chroma .nd  { color: #FF00FF; }
-/* NameEntity               */ .chroma .ni  { color: #FF00FF; }
-/* NameException            */ .chroma .ne  { color: #FF00FF; }
-/* NameFunction             */ .chroma .nf  { color: #FF00FF; }
-/* NameFunctionMagic        */ .chroma .fm  { color: #FF00FF; }
-/* NameLabel                */ .chroma .nl  { color: #FF00FF; }
-/* NameNamespace            */ .chroma .nn  { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #fa0 50%); } //namespace names
-/* NameOther                */ .chroma .nx  { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #FF0 50%); } // michael.gr: [Claude] JavaScript identifiers, including class names, which the JavaScript lexer does not tell apart
-/* NameProperty             */ .chroma .py  { color: #FF00FF; }
-/* NameTag                  */ .chroma .nt  { color: var(--primary-foreground-color); font-weight: bold; }
-/* NameVariable             */ .chroma .nv  { color: var(--primary-foreground-color); font-weight: bold; }
-/* NameVariableClass        */ .chroma .vc  { color: #FF00FF; }
-/* NameVariableGlobal       */ .chroma .vg  { color: #FF00FF; }
-/* NameVariableInstance     */ .chroma .vi  { color: #FF00FF; }
-/* NameVariableMagic        */ .chroma .vm  { color: #FF00FF; }
-/* Literal                  */ .chroma .l   { color: #FF00FF; }
-/* LiteralDate              */ .chroma .ld  { color: #FF00FF; }
-/* LiteralString            */ .chroma .s   { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #888 50%); }
-/* LiteralStringAffix       */ .chroma .sa  { color: #FF00FF; }
-/* LiteralStringBacktick    */ .chroma .sb  { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #888 50%); } // michael.gr: [Claude] JavaScript template strings
-/* LiteralStringChar        */ .chroma .sc  { color: #FF00FF; }
-/* LiteralStringDelimiter   */ .chroma .dl  { color: #FF00FF; }
-/* LiteralStringDoc         */ .chroma .sd  { color: #FF00FF; }
-/* LiteralStringDouble      */ .chroma .s2  { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #888 50%); } // michael.gr: [Claude] JavaScript double-quoted strings
-/* LiteralStringEscape      */ .chroma .se  { color: #FF00FF; }
-/* LiteralStringHeredoc     */ .chroma .sh  { color: #FF00FF; }
-/* LiteralStringInterpol    */ .chroma .si  { color: var(--primary-foreground-color); font-weight: bold; } // michael.gr: [Claude] the ${ and } markers of JavaScript template strings
-/* LiteralStringOther       */ .chroma .sx  { color: #FF00FF; }
-/* LiteralStringRegex       */ .chroma .sr  { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #888 50%); }
-/* LiteralStringSingle      */ .chroma .s1  { color: #FF00FF; }
-/* LiteralStringSymbol      */ .chroma .ss  { color: #FF00FF; }
-/* LiteralNumber            */ .chroma .m   { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #888 50%); }
-/* LiteralNumberBin         */ .chroma .mb  { color: #FF00FF; }
-/* LiteralNumberFloat       */ .chroma .mf  { color: #FF00FF; }
-/* LiteralNumberHex         */ .chroma .mh  { color: #FF00FF; }
-/* LiteralNumberInteger     */ .chroma .mi  { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #888 50%); } // michael.gr: [Claude] JavaScript integers
-/* LiteralNumberIntegerLong */ .chroma .il  { color: #FF00FF; }
-/* LiteralNumberOct         */ .chroma .mo  { color: #FF00FF; }
-/* Operator                 */ .chroma .o   { color: var(--primary-foreground-color); font-weight: bold; }
-/* OperatorWord             */ .chroma .ow  { color: #FF00FF; }
-/* Punctuation              */ .chroma .p   { color: var(--primary-foreground-color); font-weight: bold; }
-/* Comment                  */ .chroma .c   { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #282 50%); } // XML comment
-/* CommentHashbang          */ .chroma .ch  { color: #FF00FF; }
-/* CommentMultiline         */ .chroma .cm  { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #0F0 50%); } // slash-star-star-slash-style comment (not necessarily multiline)
-/* CommentSingle            */ .chroma .c1  { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #0F0 50%); } // slash-slash-style comment
-/* CommentSpecial           */ .chroma .cs  { color: #FF00FF; }
-/* CommentPreproc           */ .chroma .cp  { color: color-mix(in oklab, var(--primary-foreground-color) 50%, #888 50%); } // XML prolog (<?xml version="1.0" encoding="UTF-8"?>)
-/* CommentPreprocFile       */ .chroma .cpf { color: #FF00FF; }
-/* Generic                  */ .chroma .g   { color: #FF00FF; }
-/* GenericDeleted           */ .chroma .gd  { color: #FF00FF; }
-/* GenericEmph              */ .chroma .ge  { color: #FF00FF; font-style: italic; }
-/* GenericError             */ .chroma .gr  { color: #FF00FF; }
-/* GenericHeading           */ .chroma .gh  { color: #FF00FF; }
-/* GenericInserted          */ .chroma .gi  { color: #FF00FF; }
-/* GenericOutput            */ .chroma .go  { color: #FF00FF; }
-/* GenericPrompt            */ .chroma .gp  { color: #FF00FF; }
-/* GenericStrong            */ .chroma .gs  { color: #FF00FF; font-weight: bold; }
-/* GenericSubheading        */ .chroma .gu  { color: #FF00FF; }
-/* GenericTraceback         */ .chroma .gt  { color: #FF00FF; }
-/* GenericUnderline         */ .chroma .gl  { color: #FF00FF; }
-/* TextWhitespace           */ .chroma .w   { color: #FF00FF; }
+/* michael.gr: [Claude] Every token class below has a color of its own kind from the top of this file, so that none of
+   them takes the placeholder magenta of the theme.
+   Keywords, operators and punctuation are bold in the plain code color. */
+/* Keyword                  */ .chroma .k   { color: var(--pre-text-color); font-weight: bold; } //all keywords except var
+/* KeywordConstant          */ .chroma .kc  { color: var(--code-literal-color); } //true, false, null
+/* KeywordDeclaration       */ .chroma .kd  { color: var(--pre-text-color); font-weight: bold; } //private, public, static
+/* KeywordNamespace         */ .chroma .kn  { color: var(--pre-text-color); font-weight: bold; } //Java import, package
+/* KeywordPseudo            */ .chroma .kp  { color: var(--pre-text-color); font-weight: bold; }
+/* KeywordReserved          */ .chroma .kr  { color: var(--pre-text-color); font-weight: bold; } //JavaScript import, export, const, async, await
+/* KeywordType              */ .chroma .kt  { color: var(--pre-text-color); font-weight: bold; } //the var keyword, int, void
+/* Name                     */ .chroma .n   { color: var(--code-name-color); } //regular identifiers
+/* NameAttribute            */ .chroma .na  { color: var(--code-attribute-color); font-weight: bold; } //C# attributes, XML attributes
+/* NameBuiltin              */ .chroma .nb  { color: var(--code-builtin-color); font-weight: bold; } //JavaScript Error, bash echo, PowerShell cmdlets
+/* NameBuiltinPseudo        */ .chroma .bp  { color: var(--pre-text-color); font-weight: bold; } //this, self
+/* NameClass                */ .chroma .nc  { color: var(--code-type-color); } //class names, interface names
+/* NameConstant             */ .chroma .no  { color: var(--code-literal-color); } //PowerShell $true
+/* NameDecorator            */ .chroma .nd  { color: var(--code-attribute-color); font-weight: bold; } //Java annotations such as @Override
+/* NameEntity               */ .chroma .ni  { color: var(--code-literal-color); } //HTML entities such as &amp;
+/* NameException            */ .chroma .ne  { color: var(--code-type-color); }
+/* NameFunction             */ .chroma .nf  { color: var(--code-function-color); } //Java and C method names in declarations
+/* NameFunctionMagic        */ .chroma .fm  { color: var(--code-function-color); }
+/* NameLabel                */ .chroma .nl  { color: var(--code-name-color); }
+/* NameNamespace            */ .chroma .nn  { color: var(--code-type-color); } //namespace names
+/* NameOther                */ .chroma .nx  { color: var(--code-name-color); } //JavaScript identifiers, including class names, which the JavaScript lexer does not tell apart
+/* NameProperty             */ .chroma .py  { color: var(--code-name-color); } //PowerShell members such as .TargetPath
+/* NameTag                  */ .chroma .nt  { color: var(--pre-text-color); font-weight: bold; } //XML elements, YAML keys
+/* NameVariable             */ .chroma .nv  { color: var(--code-variable-color); } //$var, %var%, Perl $variables
+/* NameVariableClass        */ .chroma .vc  { color: var(--code-variable-color); }
+/* NameVariableGlobal       */ .chroma .vg  { color: var(--code-variable-color); }
+/* NameVariableInstance     */ .chroma .vi  { color: var(--code-variable-color); }
+/* NameVariableMagic        */ .chroma .vm  { color: var(--code-variable-color); }
+/* Literal                  */ .chroma .l   { color: var(--code-literal-color); } //YAML values
+/* LiteralDate              */ .chroma .ld  { color: var(--code-literal-color); }
+/* LiteralString            */ .chroma .s   { color: var(--code-literal-color); }
+/* LiteralStringAffix       */ .chroma .sa  { color: var(--code-literal-color); } //C# @ and $ string prefixes
+/* LiteralStringBacktick    */ .chroma .sb  { color: var(--code-literal-color); } //JavaScript template strings
+/* LiteralStringChar        */ .chroma .sc  { color: var(--code-literal-color); }
+/* LiteralStringDelimiter   */ .chroma .dl  { color: var(--code-literal-color); }
+/* LiteralStringDoc         */ .chroma .sd  { color: var(--code-comment-color); } //Python docstrings
+/* LiteralStringDouble      */ .chroma .s2  { color: var(--code-literal-color); }
+/* LiteralStringEscape      */ .chroma .se  { color: var(--code-literal-color); font-weight: bold; } //\n, \"
+/* LiteralStringHeredoc     */ .chroma .sh  { color: var(--code-literal-color); }
+/* LiteralStringInterpol    */ .chroma .si  { color: var(--pre-text-color); font-weight: bold; } //${ and } of JavaScript template strings, $( and ) in bash
+/* LiteralStringOther       */ .chroma .sx  { color: var(--code-literal-color); }
+/* LiteralStringRegex       */ .chroma .sr  { color: var(--code-literal-color); }
+/* LiteralStringSingle      */ .chroma .s1  { color: var(--code-literal-color); }
+/* LiteralStringSymbol      */ .chroma .ss  { color: var(--code-literal-color); }
+/* LiteralNumber            */ .chroma .m   { color: var(--code-literal-color); }
+/* LiteralNumberBin         */ .chroma .mb  { color: var(--code-literal-color); }
+/* LiteralNumberFloat       */ .chroma .mf  { color: var(--code-literal-color); }
+/* LiteralNumberHex         */ .chroma .mh  { color: var(--code-literal-color); }
+/* LiteralNumberInteger     */ .chroma .mi  { color: var(--code-literal-color); }
+/* LiteralNumberIntegerLong */ .chroma .il  { color: var(--code-literal-color); }
+/* LiteralNumberOct         */ .chroma .mo  { color: var(--code-literal-color); }
+/* Operator                 */ .chroma .o   { color: var(--pre-text-color); font-weight: bold; }
+/* OperatorWord             */ .chroma .ow  { color: var(--pre-text-color); font-weight: bold; } //cmd not, Python and, or, in
+/* Punctuation              */ .chroma .p   { color: var(--pre-text-color); font-weight: bold; }
+/* Comment                  */ .chroma .c   { color: var(--code-comment-color); } //XML comments
+/* CommentHashbang          */ .chroma .ch  { color: var(--code-comment-color); }
+/* CommentMultiline         */ .chroma .cm  { color: var(--code-comment-color); } //slash-star-star-slash-style comment (not necessarily multiline)
+/* CommentSingle            */ .chroma .c1  { color: var(--code-comment-color); } //slash-slash-style comment, batch :: comment
+/* CommentSpecial           */ .chroma .cs  { color: var(--code-comment-color); }
+/* CommentPreproc           */ .chroma .cp  { color: var(--code-preprocessor-color); } //C# #if, XML prolog (<?xml version="1.0" encoding="UTF-8"?>)
+/* CommentPreprocFile       */ .chroma .cpf { color: var(--code-literal-color); } //the file name of #include
+/* Generic                  */ .chroma .g   { color: var(--pre-text-color); }
+/* GenericDeleted           */ .chroma .gd  { color: var(--code-deleted-color); }
+/* GenericEmph              */ .chroma .ge  { color: var(--pre-text-color); font-style: italic; }
+/* GenericError             */ .chroma .gr  { color: var(--code-deleted-color); }
+/* GenericHeading           */ .chroma .gh  { color: var(--pre-text-color); font-weight: bold; }
+/* GenericInserted          */ .chroma .gi  { color: var(--code-inserted-color); }
+/* GenericOutput            */ .chroma .go  { color: var(--code-preprocessor-color); }
+/* GenericPrompt            */ .chroma .gp  { color: var(--pre-text-color); font-weight: bold; }
+/* GenericStrong            */ .chroma .gs  { color: var(--pre-text-color); font-weight: bold; }
+/* GenericSubheading        */ .chroma .gu  { color: var(--pre-text-color); font-weight: bold; }
+/* GenericTraceback         */ .chroma .gt  { color: var(--code-deleted-color); }
+/* GenericUnderline         */ .chroma .gl  { color: var(--pre-text-color); text-decoration: underline; }
+/* TextWhitespace           */ .chroma .w   { color: var(--pre-text-color); }
