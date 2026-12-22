@@ -1,6 +1,8 @@
 /* Background */
 .chroma {
-    color: #FF00FF;
+    /* michael.gr: [Claude] Text that Chroma leaves unclassified, such as the commands and arguments of a Windows batch
+       file, takes this color, so it is the regular text color instead of the placeholder magenta. */
+    color: var(--primary-foreground-color);
     background-color: var(--pre-background-color);
 }
 
