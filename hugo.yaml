@@ -157,9 +157,8 @@ params:
     widgets:
         homepage:
             # michael.gr: no search widget; the search box is in the main menu (sidebar/left.html).
-            - type: archives
-              params:
-                  limit: 100 # 5
+            # michael.gr: [Claude] no archives widget; the "Archives (since 2001)" entry of the main menu leads to the
+            # archives page, and without the widget the tag cloud sits at the top of the right sidebar.
 #            - type: categories
 #              params:
 #                  limit: 10
