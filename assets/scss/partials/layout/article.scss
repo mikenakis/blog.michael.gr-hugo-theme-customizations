@@ -401,12 +401,6 @@
             background-color: transparent;
         }
 
-        &:hover {
-            .copyCodeButton {
-                opacity: 1;
-            }
-        }
-
         // keep Codeblocks LTR
         [dir="rtl"] & {
             direction: ltr;
@@ -419,20 +413,49 @@
         }
     }
 
+    /* michael.gr: [Claude] A code block without a language is a bare `pre`, which code-copy.ts wraps in a
+       `div.codeblock`, so that the copy button can be positioned against the wrapper. */
+    .codeblock {
+        position: relative;
+    }
+
+    /* michael.gr: [Claude] The copy button is an icon (see code-copy.ts) in the top right corner of the code block,
+       on the background color of the code block, so that it hides any code that runs under it.
+       The button is always visible, dimmed, because touch screens have no hover that could reveal it; it brightens
+       while the mouse is over the code block, and gets a background of its own while the mouse is over the button. */
     .copyCodeButton {
         position: absolute;
-        top: calc(var(--card-padding));
-        right: calc(var(--card-padding));
-        background: var(--card-background);
+        top: 8px;
+        right: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        background: var(--pre-background-color);
         border: none;
-        box-shadow: var(--shadow-l2);
-        border-radius: var(--tag-border-radius);
-        padding: 8px 16px;
-        color: var(--card-text-color-main);
+        border-radius: 6px;
+        color: var(--pre-text-color);
         cursor: pointer;
-        font-size: 14px;
-        opacity: 0;
-        transition: opacity 0.3s ease;
+        opacity: 0.5;
+        transition: opacity 0.3s ease, background-color 0.3s ease;
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        &:hover,
+        &:focus-visible {
+            background: color-mix(in oklab, var(--pre-background-color), var(--pre-text-color) 12%);
+        }
+    }
+
+    .highlight:hover .copyCodeButton,
+    .codeblock:hover .copyCodeButton,
+    .copyCodeButton:focus-visible {
+        opacity: 1;
     }
 
     .table-wrapper {
