@@ -416,7 +416,12 @@
     /* michael.gr: [Claude] A code block with `wrap=true` after its language wraps its long lines instead of
        scrolling sideways.
        The `pre` of the theme breaks lines anywhere (`word-break: break-all`), so the wrapping lines are set to break
-       at spaces, and inside a word only when the word is longer than the whole line.
+       only where the browser would break text, and inside a word only when the word is longer than the whole line.
+       code-wrap.ts narrows the breaks down further, by putting the code of each line in atoms, which are inline
+       blocks here, so that a line breaks only between atoms, and inside an atom only when the atom is wider than a
+       whole row.
+       An atom keeps its spaces whole (`break-spaces`), because spaces at the end of a row of an inline block would
+       otherwise hang outside the block, under the next atom.
        The copy button sits over the top right corner of the block, and nothing scrolls a wrapping block, so the right
        padding of the block is made wide enough for the button (8 pixels from the edge, 32 pixels of button, 8 pixels
        of gap), so that no line runs under the button.
@@ -442,6 +447,14 @@
 
         span.line {
             margin-left: 0;
+        }
+
+        .wrap-atom {
+            display: inline-block;
+            max-width: 100%;
+            vertical-align: top;
+            white-space: break-spaces;
+            overflow-wrap: anywhere;
         }
     }
 

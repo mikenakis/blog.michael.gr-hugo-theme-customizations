@@ -1,4 +1,5 @@
 import * as params from '@params';
+import { setupCodeWrap } from './code-wrap';
 
 /* michael.gr: [Claude] The copy button shows an icon instead of the word "Copy": two rounded squares, one over the
    other at an offset, like the copy button on the code blocks of the Claude desktop app.
@@ -16,6 +17,10 @@ const copiedIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" 
     + '</svg>';
 
 export function setupCodeCopy() {
+    /* michael.gr: [Claude] Set the break points of the code blocks that wrap here, because setupCodeCopy is what
+       main.ts of the theme calls on the pages that have code blocks. */
+    setupCodeWrap();
+
     /**
      * Add copy button to code block
     */
