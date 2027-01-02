@@ -27,10 +27,22 @@ export function setupCodeCopy() {
        When the block has line numbers, the `div.highlight` holds a table with the line numbers in one `code` element
        and the code in another, and only the one with the code has `data-lang`, unless the block has no language. */
     document.querySelectorAll<HTMLElement>('.article-content div.highlight').forEach(highlight => {
+        /* michael.gr: [Claude] A block with `wrap=true` and line numbers is a table with one row per line (see
+           render-codeblock.html), which has no `code` element, so its text is put together from the cells of the
+           code, leaving out the cells of the line numbers.
+           The text of every line but the last ends with its line break, so the texts of the lines are joined with
+           nothing in between. */
+        const lineRows = highlight.querySelector('table.lnrows');
+        if (lineRows) {
+            const codeCells = lineRows.querySelectorAll('td.lnrows-code');
+            addCopyButton(highlight, () => Array.from(codeCells, cell => cell.textContent ?? '').join(''), copyText,
+                copiedText);
+            return;
+        }
         const codeBlocks = highlight.querySelectorAll('code');
         const codeBlock = highlight.querySelector('code[data-lang]') ?? codeBlocks[codeBlocks.length - 1];
         if (!codeBlock) return;
-        addCopyButton(highlight, codeBlock, copyText, copiedText);
+        addCopyButton(highlight, () => codeBlock.textContent ?? '', copyText, copiedText);
     });
 
     /* michael.gr: [Claude] Give a copy button to the other code blocks too: the fenced code blocks without a language,
@@ -45,11 +57,11 @@ export function setupCodeCopy() {
         wrapper.classList.add('codeblock');
         pre.replaceWith(wrapper);
         wrapper.appendChild(pre);
-        addCopyButton(wrapper, codeBlock, copyText, copiedText);
+        addCopyButton(wrapper, () => codeBlock.textContent ?? '', copyText, copiedText);
     });
 };
 
-function addCopyButton(container: HTMLElement, codeBlock: Element, copyText: string, copiedText: string) {
+function addCopyButton(container: HTMLElement, getText: () => string, copyText: string, copiedText: string) {
     const copyButton = document.createElement('button');
     copyButton.type = 'button';
     copyButton.innerHTML = copyIcon;
@@ -59,7 +71,7 @@ function addCopyButton(container: HTMLElement, codeBlock: Element, copyText: str
     container.appendChild(copyButton);
 
     copyButton.addEventListener('click', () => {
-        copyToClipboard(codeBlock.textContent ?? '')
+        copyToClipboard(getText())
             .then(() => {
                 copyButton.innerHTML = copiedIcon;
                 copyButton.title = copiedText;

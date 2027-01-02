@@ -1,0 +1,38 @@
+{{- /* michael.gr: [Claude] Renders every code block except Mermaid diagrams, which have a render hook of their own in
+   the theme.
+   A block that has `wrap=true` and line numbers in a table is rendered here as a table with one row per line, with
+   the number of the line in one cell and the code of the line in the other, so that the number stays beside its line
+   when the line wraps.
+   (Hugo renders line numbers in a table with all the numbers in one cell and all the code in another, so a line that
+   wraps pushes the code down but not the numbers.)
+   Every other block is rendered the way Hugo renders it without a render hook, except that the code lacks its final
+   line break, because PEARL: Hugo removes the final line break from `.Inner` before it gives it to a render hook.
+   The `wrap` attribute reaches the `div.highlight` of the block as `wrap="true"`, and `article.scss` makes the lines
+   of such a block wrap. */ -}}
+{{- $result := transform.HighlightCodeBlock . -}}
+{{- $wrap := eq (printf "%v" .Attributes.wrap) "true" -}}
+{{- $lineNos := printf "%v" .Options.linenos -}}
+{{- if and $wrap (in (slice "true" "table") $lineNos) -}}
+    {{- /* michael.gr: [Claude] Split the highlighted code into its lines.
+       Chroma puts each line in a `span.line` (`span.line.hl` when the line is in `hl_lines`), and no code can contain
+       the text of the opening tag, because Chroma escapes the `<` of the code. */ -}}
+    {{- $lines := after 1 (split $result.Inner "<span class=\"line") -}}
+    {{- $start := int (.Options.linenostart | default 1) -}}
+    {{- /* michael.gr: [Claude] Give each line number the same anchor that Chroma gives it in a table, because
+       `anchorLineNos` is on in hugo.yaml. */ -}}
+    {{- $anchorPrefix := .Options.lineanchors | default (printf "hl-%d" .Ordinal) -}}
+    {{- $class := "highlight" -}}
+    {{- with .Attributes.class }}{{ $class = printf "%s %s" $class . }}{{ end -}}
+    <div class="{{ $class }}"
+        {{- range $name, $value := .Attributes }}{{ if ne $name "class" }} {{ $name }}="{{ $value }}"{{ end }}{{ end -}}
+    ><div class="chroma"><table class="lnrows" data-lang="{{ .Type }}"><tbody>
+    {{- range $index, $line := $lines -}}
+        {{- $number := add $start $index -}}
+        {{- $anchor := printf "%s-%d" $anchorPrefix $number -}}
+        <tr><td class="lnrows-number"><span class="lnt{{ if hasPrefix $line " hl" }} hl{{ end }}" id="{{ $anchor }}"><a class="lnlinks" href="#{{ $anchor }}">{{ $number }}</a></span></td>
+        {{- printf "<td class=\"lnrows-code\"><span class=\"line%s</td></tr>" $line | safeHTML -}}
+    {{- end -}}
+    </tbody></table></div></div>
+{{- else -}}
+    {{- $result.Wrapped -}}
+{{- end -}}

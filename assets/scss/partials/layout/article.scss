@@ -413,11 +413,101 @@
         }
     }
 
+    /* michael.gr: [Claude] A code block with `wrap=true` after its language wraps its long lines instead of
+       scrolling sideways.
+       The `pre` of the theme breaks lines anywhere (`word-break: break-all`), so the wrapping lines are set to break
+       at spaces, and inside a word only when the word is longer than the whole line.
+       The copy button sits over the top right corner of the block, and nothing scrolls a wrapping block, so the right
+       padding of the block is made wide enough for the button (8 pixels from the edge, 32 pixels of button, 8 pixels
+       of gap), so that no line runs under the button.
+       The theme indents each line with a margin on `span.line`, but the margin of an inline element shifts only the
+       first line of a wrapped line, so in a wrapping block the indent is a padding of the element around the lines
+       instead. */
+    .highlight[wrap="true"] {
+        /* PEARL: the Sass compiler takes `max` for its own function, which fails on a CSS variable, so the CSS
+           function is hidden from it in a string. */
+        padding-right: unquote("max(var(--card-padding), 48px)");
+
+        pre {
+            overflow-x: visible;
+            white-space: pre-wrap;
+            word-break: normal;
+            overflow-wrap: anywhere;
+
+            code {
+                display: block;
+                padding-left: 0.4em;
+            }
+        }
+
+        span.line {
+            margin-left: 0;
+        }
+    }
+
+    /* michael.gr: [Claude] A code block with `wrap=true` and line numbers is a table with one row per line (see
+       render-codeblock.html), which takes here the looks of the `pre` of a code block instead of the looks of a table
+       of the article.
+       The cell of the line number is as narrow as the widest number, so that the code of every line starts at the
+       same place, and a wrapped line continues under its own code, not under the number. */
+    .lnrows {
+        width: 100%;
+        margin: 0;
+        border-collapse: collapse;
+        font-size: inherit;
+        font-family: var(--code-font-family);
+        line-height: 1.428571429;
+        color: var(--pre-text-color);
+        font-variant-ligatures: none; /* PEARL: 'none' is undocumented, but it seems to work. */
+        font-feature-settings: "liga" 0;
+
+        tr,
+        tr:nth-child(even) {
+            background: none;
+        }
+
+        td {
+            padding: 0;
+            border: 0;
+            vertical-align: top;
+        }
+
+        .lnrows-number {
+            width: 1px;
+            white-space: nowrap;
+            text-align: right;
+            user-select: none;
+        }
+
+        .lnrows-code {
+            padding-left: 0.4em;
+            white-space: pre-wrap;
+            word-break: normal;
+            overflow-wrap: anywhere;
+        }
+    }
+
     /* michael.gr: [Claude] A code block without a language is a bare `pre`, which code-copy.ts wraps in a
-       `div.codeblock`, so that the copy button can be positioned against the wrapper. */
+       `div.codeblock`, so that the copy button can be positioned against the wrapper.
+       The wrapper takes the negative margins of the `pre` (see "Negative margins" below), so that the button sits
+       where it sits in a `div.highlight`.
+       The theme indents each line of a highlighted block with a margin on `span.line`, which a bare `pre` lacks, so
+       the `code` of a bare `pre` gets the same indent, as a padding of a block, which indents every line. */
     .codeblock {
         position: relative;
+
+        pre {
+            margin-left: 0;
+            margin-right: 0;
+            width: auto;
+
+            code {
+                display: block;
+                padding-left: 0.4em;
+            }
+        }
     }
+
 
     /* michael.gr: [Claude] The copy button is an icon (see code-copy.ts) in the top right corner of the code block,
        on the background color of the code block, so that it hides any code that runs under it.
@@ -527,6 +617,7 @@
     figure,
     .highlight,
     pre,
+    .codeblock,
     .gallery,
     .video-wrapper,
     .table-wrapper,
